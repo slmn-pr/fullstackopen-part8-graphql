@@ -114,13 +114,24 @@ const Authors = (props) => {
 
         <div>
           <label htmlFor="born">born</label>
-          <input
+          <select
             id="born"
-            type="number"
             value={born}
             onChange={({ target }) => setBorn(target.value)}
             required
-          />
+          >
+            <option value="" disabled>
+              select birth year
+            </option>
+
+            {Array.from({ length: 2026 - 1800 + 1 }, (_, i) => 2026 - i).map(
+              (year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ),
+            )}
+          </select>
         </div>
 
         <button type="submit" disabled={updating}>
