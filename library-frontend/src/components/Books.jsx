@@ -1,9 +1,33 @@
+import { gql } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
+
+const BOOKS_QUERY = gql`
+  query {
+    allBooks {
+      title
+      published
+      author
+      id
+    }
+  }
+`;
+
 const Books = (props) => {
+  const { data, loading, error } = useQuery(BOOKS_QUERY);
+
   if (!props.show) {
-    return null
+    return null;
   }
 
-  const books = []
+  if (loading) {
+    return <div>Loading books</div>;
+  }
+
+  if (error) {
+    return <div>Failed to fetch books</div>;
+  }
+
+  const books = data.allBooks;
 
   return (
     <div>
@@ -26,7 +50,7 @@ const Books = (props) => {
         </tbody>
       </table>
     </div>
-  )
-}
+  );
+};
 
-export default Books
+export default Books;
