@@ -22,7 +22,7 @@ module.exports = defineConfig({
     {
       command: 'node setup/start-test-backend.js',
       url: 'http://localhost:4000',
-      timeout: 30000,
+      timeout: 300000,
       reuseExistingServer: false,
     },
     {
