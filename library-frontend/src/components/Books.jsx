@@ -3,8 +3,8 @@ import { useQuery } from "@apollo/client/react";
 import { useState } from "react";
 
 const BOOKS_QUERY = gql`
-  query {
-    allBooks {
+  query allBooks($genre: String) {
+    allBooks(genre: $genre) {
       title
       published
       author {
@@ -16,31 +16,42 @@ const BOOKS_QUERY = gql`
   }
 `;
 
+const GENRES_QUERY = gql`
+  query allBookGenres {
+    allBooks {
+      genres
+    }
+  }
+`;
+
 const Books = (props) => {
-  const { data, loading, error } = useQuery(BOOKS_QUERY);
   const [selectedGenre, setSelectedGenre] = useState("");
+  const genre = props.recommended ? props.favoriteGenre : selectedGenre;
+  const { data, loading, error } = useQuery(BOOKS_QUERY, {
+    variables: { genre: genre || undefined },
+  });
+  const {
+    data: genreData,
+    loading: genresLoading,
+    error: genresError,
+  } = useQuery(GENRES_QUERY);
 
   if (!props.show) {
     return null;
   }
 
-  if (loading) {
+  if (loading || genresLoading) {
     return <div>Loading books</div>;
   }
 
-  if (error) {
-    return <div>Failed to fetch books</div>;
+  if (error || genresError) {
+    return <div>Failed to fetch books: {(error || genresError).message}</div>;
   }
 
   const books = data.allBooks;
-  const genres = [...new Set(books.flatMap((book) => book.genres))].sort();
-  const visibleBooks = books.filter(
-    (book) =>
-      (props.recommended ||
-        !selectedGenre ||
-        book.genres.includes(selectedGenre)) &&
-      (!props.recommended || book.genres.includes(props.favoriteGenre)),
-  );
+  const genres = [
+    ...new Set(genreData.allBooks.flatMap((book) => book.genres)),
+  ].sort();
 
   return (
     <div>
@@ -67,7 +78,7 @@ const Books = (props) => {
             <th>published</th>
             <th>genres</th>
           </tr>
-          {visibleBooks.map((book) => (
+          {books.map((book) => (
             <tr key={book.id}>
               <td>{book.title}</td>
               <td>{book.author.name}</td>
