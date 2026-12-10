@@ -45,6 +45,15 @@ const resolvers = {
       }
 
       try {
+        const existingBook = await Book.findOne({ title: args.title });
+        if (existingBook) {
+          throw new GraphQLError("Book title must be unique", {
+            extensions: {
+              code: "BAD_USER_INPUT",
+            },
+          });
+        }
+
         let author = await Author.findOne({ name: args.author });
 
         if (!author) {
@@ -68,7 +77,7 @@ const resolvers = {
       } catch (error) {
         console.error("[addBook] error:", error);
 
-        if (error.name === "ValidationError") {
+        if (error.name === "ValidationError" || error.code === 11000) {
           throw new GraphQLError(error.message, {
             extensions: {
               code: "BAD_USER_INPUT",
@@ -118,15 +127,30 @@ const resolvers = {
     createUser: async (root, args) => {
       const { username, favoriteGenre } = args;
 
-      const passwordHash = await bcrypt.hash(TEMP_PASSWORD, 10);
+      try {
+        const passwordHash = await bcrypt.hash(TEMP_PASSWORD, 10);
 
-      const newUser = new User({
-        username,
-        favoriteGenre,
-        passwordHash,
-      });
+        const newUser = new User({
+          username,
+          favoriteGenre,
+          passwordHash,
+        });
 
-      return await newUser.save();
+        return await newUser.save();
+      } catch (error) {
+        if (
+          error.name === "ValidationError" ||
+          error.code === 11000
+        ) {
+          throw new GraphQLError(error.message, {
+            extensions: {
+              code: "BAD_USER_INPUT",
+            },
+          });
+        }
+
+        throw error;
+      }
     },
 
     login: async (root, args) => {
