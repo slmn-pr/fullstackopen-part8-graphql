@@ -1,7 +1,12 @@
 const { GraphQLError } = require("graphql");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 const Book = require("../models/book");
 const Author = require("../models/author");
+const User = require("../models/user");
+
+const TEMP_PASSWORD = "12345678";
 
 const resolvers = {
   Query: {
@@ -24,10 +29,21 @@ const resolvers = {
       return await Book.find(filter).populate("author");
     },
     allAuthors: async () => await Author.find({}),
+    me: (root, args, context) => {
+      return context.currentUser;
+    },
   },
 
   Mutation: {
-    addBook: async (root, args) => {
+    addBook: async (root, args, context) => {
+      if (!context.currentUser) {
+        throw new GraphQLError("Not authenticated", {
+          extensions: {
+            code: "UNAUTHENTICATED",
+          },
+        });
+      }
+
       try {
         let author = await Author.findOne({ name: args.author });
 
@@ -63,7 +79,15 @@ const resolvers = {
         throw error;
       }
     },
-    editAuthor: async (root, args) => {
+    editAuthor: async (root, args, context) => {
+      if (!context.currentUser) {
+        throw new GraphQLError("Not authenticated", {
+          extensions: {
+            code: "UNAUTHENTICATED",
+          },
+        });
+      }
+      
       try {
         const updatedAuthor = await Author.findOneAndUpdate(
           { name: args.name },
@@ -89,6 +113,55 @@ const resolvers = {
 
         throw error;
       }
+    },
+
+    createUser: async (root, args) => {
+      const { username, favoriteGenre } = args;
+
+      const passwordHash = await bcrypt.hash(TEMP_PASSWORD, 10);
+
+      const newUser = new User({
+        username,
+        favoriteGenre,
+        passwordHash,
+      });
+
+      return await newUser.save();
+    },
+
+    login: async (root, args) => {
+      const { username, password } = args;
+
+      const existUser = await User.findOne({ username });
+
+      if (!existUser)
+        throw new GraphQLError("Username or password is wrong", {
+          extensions: {
+            code: "AUTHENTICATION_FAILED",
+          },
+        });
+
+      const isMatchPassword = await bcrypt.compare(
+        password,
+        existUser.passwordHash,
+      );
+      if (!isMatchPassword)
+        throw new GraphQLError("Username or password is wrong", {
+          extensions: {
+            code: "AUTHENTICATION_FAILED",
+          },
+        });
+
+      const token = jwt.sign(
+        {
+          id: existUser._id,
+          username: existUser.username,
+          favoriteGenre: existUser.favoriteGenre,
+        },
+        process.env.JWT_SECRET,
+      );
+
+      return { value: token };
     },
   },
 };
