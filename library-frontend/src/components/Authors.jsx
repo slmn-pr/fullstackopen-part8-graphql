@@ -89,57 +89,51 @@ const Authors = (props) => {
         </tbody>
       </table>
 
-      <h2>Set birth year</h2>
+      {props.loggedIn && (
+        <>
+          <h2>Set birthyear</h2>
 
-      <form onSubmit={submit}>
-        <div>
-          <label htmlFor="author">author</label>
-          <select
-            id="author"
-            value={selectedAuthor}
-            onChange={({ target }) => setSelectedAuthor(target.value)}
-            required
-          >
-            <option value="" disabled>
-              select author
-            </option>
-
-            {authors.map((a) => (
-              <option key={a.name} value={a.name}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="born">born</label>
-          <select
-            id="born"
-            value={born}
-            onChange={({ target }) => setBorn(target.value)}
-            required
-          >
-            <option value="" disabled>
-              select birth year
-            </option>
-
-            {Array.from({ length: 2026 - 1800 + 1 }, (_, i) => 2026 - i).map(
-              (year) => (
-                <option key={year} value={year}>
-                  {year}
+          <form onSubmit={submit}>
+            <div>
+              <label htmlFor="author">author</label>
+              <select
+                id="author"
+                name="name"
+                value={selectedAuthor}
+                onChange={({ target }) => setSelectedAuthor(target.value)}
+                required
+              >
+                <option value="" disabled>
+                  select author
                 </option>
-              ),
-            )}
-          </select>
-        </div>
 
-        <button type="submit" disabled={updating}>
-          {updating ? "updating..." : "update"}
-        </button>
+                {authors.map((a) => (
+                  <option key={a.name} value={a.name}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        {updateError && <p>Error: {updateError.message}</p>}
-      </form>
+            <div>
+              <label htmlFor="born">born</label>
+              <input
+                id="born"
+                type="number"
+                value={born}
+                onChange={({ target }) => setBorn(target.value)}
+                required
+              />
+            </div>
+
+            <button type="submit" disabled={updating}>
+              {updating ? "updating..." : "update author"}
+            </button>
+
+            {updateError && <p>Error: {updateError.message}</p>}
+          </form>
+        </>
+      )}
     </div>
   );
 };

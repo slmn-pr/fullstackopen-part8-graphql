@@ -1,26 +1,74 @@
-import { useState } from 'react'
-import Authors from './components/Authors'
-import Books from './components/Books'
-import NewBook from './components/NewBook'
+import { useState } from "react";
+import { gql } from "@apollo/client";
+import { useApolloClient, useQuery } from "@apollo/client/react";
+import Authors from "./components/Authors";
+import Books from "./components/Books";
+import Login from "./components/Login";
+import NewBook from "./components/NewBook";
+
+const ME_QUERY = gql`
+  query {
+    me {
+      username
+      favoriteGenre
+    }
+  }
+`;
 
 const App = () => {
-  const [page, setPage] = useState('authors')
+  const [page, setPage] = useState("authors");
+  const [showLogin, setShowLogin] = useState(false);
+  const client = useApolloClient();
+  const { data, refetch } = useQuery(ME_QUERY);
+  const user = data?.me;
 
   return (
     <div>
       <div>
-        <button onClick={() => setPage('authors')}>authors</button>
-        <button onClick={() => setPage('books')}>books</button>
-        <button onClick={() => setPage('add')}>add book</button>
+        <button onClick={() => setPage("authors")}>authors</button>
+        <button onClick={() => setPage("books")}>books</button>
+        {user ? (
+          <>
+            <button onClick={() => setPage("add")}>add book</button>
+            <button onClick={() => setPage("recommend")}>recommend</button>
+            <button
+              onClick={async () => {
+                localStorage.removeItem("library-token");
+                await client.clearStore();
+                await refetch();
+                setPage("authors");
+              }}
+            >
+              logout
+            </button>
+          </>
+        ) : (
+          <button onClick={() => setShowLogin(!showLogin)}>login</button>
+        )}
       </div>
 
-      <Authors show={page === 'authors'} />
+      {user && <p>{user.username} is logged in</p>}
+      {!user && showLogin && (
+        <Login
+          onLogin={async (token) => {
+            localStorage.setItem("library-token", token);
+            await refetch();
+            setShowLogin(false);
+          }}
+        />
+      )}
 
-      <Books show={page === 'books'} />
+      <Authors show={page === "authors"} loggedIn={Boolean(user)} />
 
-      <NewBook show={page === 'add'} />
+      <Books
+        show={page === "books"}
+        recommended={page === "recommend"}
+        favoriteGenre={user?.favoriteGenre}
+      />
+
+      <NewBook show={page === "add" && Boolean(user)} />
     </div>
-  )
-}
+  );
+};
 
-export default App
+export default App;

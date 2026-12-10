@@ -28,7 +28,9 @@ const BOOK_QUERY = gql`
   query allBooks {
     allBooks {
       title
-      author
+      author {
+        name
+      }
       published
       id
     }
