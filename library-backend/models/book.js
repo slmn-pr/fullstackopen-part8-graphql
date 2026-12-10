@@ -1,13 +1,13 @@
 const mongoose = require("mongoose");
 
 const bookSchema = new mongoose.Schema({
-  title: String,
-  published: Number,
+  title: { type: String, minLength: 5, required: true },
+  published: { type: Number, required: true },
   author: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Author",
   },
-  genres: [String],
+  genres: { type: [String], required: true },
 });
 
 const Book = mongoose.model("Book", bookSchema);
