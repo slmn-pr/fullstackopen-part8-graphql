@@ -36,7 +36,9 @@ const Books = (props) => {
   const genres = [...new Set(books.flatMap((book) => book.genres))].sort();
   const visibleBooks = books.filter(
     (book) =>
-      (!selectedGenre || book.genres.includes(selectedGenre)) &&
+      (props.recommended ||
+        !selectedGenre ||
+        book.genres.includes(selectedGenre)) &&
       (!props.recommended || book.genres.includes(props.favoriteGenre)),
   );
 
