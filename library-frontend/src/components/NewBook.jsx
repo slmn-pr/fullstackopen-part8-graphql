@@ -16,7 +16,9 @@ const ADD_BOOK_MUTATION = gql`
       genres: $genres
     ) {
       title
-      author
+      author {
+        name
+      }
       published
       genres
       id
@@ -32,6 +34,7 @@ const BOOK_QUERY = gql`
         name
       }
       published
+      genres
       id
     }
   }

@@ -17,14 +17,13 @@ const ME_QUERY = gql`
 
 const App = () => {
   const [page, setPage] = useState("authors");
-  const [showLogin, setShowLogin] = useState(false);
   const client = useApolloClient();
   const { data, refetch } = useQuery(ME_QUERY);
   const user = data?.me;
 
   return (
     <div>
-      <div>
+      <nav>
         <button onClick={() => setPage("authors")}>authors</button>
         <button onClick={() => setPage("books")}>books</button>
         {user ? (
@@ -43,30 +42,34 @@ const App = () => {
             </button>
           </>
         ) : (
-          <button onClick={() => setShowLogin(!showLogin)}>login</button>
+          <button onClick={() => setPage("login")}>login</button>
         )}
-      </div>
+      </nav>
 
       {user && <p>{user.username} is logged in</p>}
-      {!user && showLogin && (
+      {page === "login" && !user && (
         <Login
           onLogin={async (token) => {
             localStorage.setItem("library-token", token);
             await refetch();
-            setShowLogin(false);
+            setPage("authors");
           }}
         />
       )}
 
-      <Authors show={page === "authors"} loggedIn={Boolean(user)} />
+      {page !== "login" && (
+        <>
+          <Authors show={page === "authors"} loggedIn={Boolean(user)} />
 
-      <Books
-        show={page === "books"}
-        recommended={page === "recommend"}
-        favoriteGenre={user?.favoriteGenre}
-      />
+          <Books
+            show={page === "books"}
+            recommended={page === "recommend"}
+            favoriteGenre={user?.favoriteGenre}
+          />
 
-      <NewBook show={page === "add" && Boolean(user)} />
+          <NewBook show={page === "add" && Boolean(user)} />
+        </>
+      )}
     </div>
   );
 };
