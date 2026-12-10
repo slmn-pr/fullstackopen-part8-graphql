@@ -6,7 +6,21 @@ const resolvers = {
     bookCount: async () => await Book.countDocuments({}),
     authorCount: async () => await Author.countDocuments({}),
 
-    allBooks: async () => await Book.find({}).populate("author"),
+    allBooks: async (root, args) => {
+      const filter = {};
+
+      if (args.author) {
+        const author = await Author.findOne({ name: args.author });
+
+        if (!author) return [];
+
+        filter.author = author._id;
+      }
+
+      if (args.genre) filter.genres = args.genre;
+
+      return await Book.find(filter).populate("author");
+    },
     allAuthors: async () => await Author.find({}),
   },
 
