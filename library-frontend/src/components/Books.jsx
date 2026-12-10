@@ -26,8 +26,9 @@ const GENRES_QUERY = gql`
 
 const Books = (props) => {
   const [selectedGenre, setSelectedGenre] = useState("");
+  const [refetchError, setRefetchError] = useState(null);
   const genre = props.recommended ? props.favoriteGenre : selectedGenre;
-  const { data, loading, error } = useQuery(BOOKS_QUERY, {
+  const { data, loading, error, refetch } = useQuery(BOOKS_QUERY, {
     variables: { genre: genre || undefined },
   });
   const {
@@ -52,6 +53,12 @@ const Books = (props) => {
   const genres = [
     ...new Set(genreData.allBooks.flatMap((book) => book.genres)),
   ].sort();
+  const selectGenre = (nextGenre) => {
+    setSelectedGenre(nextGenre);
+    setRefetchError(null);
+    refetch({ genre: nextGenre || undefined }).catch(setRefetchError);
+  };
+  const booksError = error || genresError || refetchError;
 
   return (
     <div>
@@ -60,9 +67,9 @@ const Books = (props) => {
         <p>books in your favorite genre: {props.favoriteGenre}</p>
       ) : (
         <div>
-          <button onClick={() => setSelectedGenre("")}>all genres</button>
+          <button onClick={() => selectGenre("")}>all genres</button>
           {genres.map((genre) => (
-            <button key={genre} onClick={() => setSelectedGenre(genre)}>
+            <button key={genre} onClick={() => selectGenre(genre)}>
               {genre}
             </button>
           ))}
@@ -70,6 +77,7 @@ const Books = (props) => {
         </div>
       )}
 
+      {booksError && <p>Failed to fetch books: {booksError.message}</p>}
       <table>
         <tbody>
           <tr>
