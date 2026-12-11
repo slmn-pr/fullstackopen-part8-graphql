@@ -5,6 +5,7 @@ const jwt = require("jsonwebtoken");
 const Book = require("../models/book");
 const Author = require("../models/author");
 const User = require("../models/user");
+const pubsub = require("../utils/pubsub");
 
 const TEMP_PASSWORD = "12345678";
 
@@ -72,8 +73,13 @@ const resolvers = {
         });
 
         const savedBook = await book.save();
+        const populatedBook = await savedBook.populate("author");
 
-        return savedBook.populate("author");
+        await pubsub.publish("BOOK_ADDED", {
+          bookAdded: populatedBook,
+        });
+
+        return populatedBook;
       } catch (error) {
         console.error("[addBook] error:", error);
 
@@ -138,10 +144,7 @@ const resolvers = {
 
         return await newUser.save();
       } catch (error) {
-        if (
-          error.name === "ValidationError" ||
-          error.code === 11000
-        ) {
+        if (error.name === "ValidationError" || error.code === 11000) {
           throw new GraphQLError(error.message, {
             extensions: {
               code: "BAD_USER_INPUT",
@@ -196,6 +199,12 @@ const resolvers = {
       await Book.deleteMany({});
       await User.deleteMany({});
       return true;
+    },
+  },
+
+  Subscription: {
+    bookAdded: {
+      subscribe: () => pubsub.asyncIterableIterator("BOOK_ADDED"),
     },
   },
 };
