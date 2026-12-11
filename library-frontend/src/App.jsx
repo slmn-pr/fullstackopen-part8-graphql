@@ -33,9 +33,16 @@ const App = () => {
   const user = data?.me;
 
   useSubscription(BOOK_ADDED_SUBSCRIPTION, {
-    onData: ({ data }) => {
+    onData: async ({ data }) => {
       const book = data.data?.bookAdded;
       if (book) {
+        try {
+          await client.refetchQueries({
+            include: ["allBooks", "allBookGenres"],
+          });
+        } catch (error) {
+          console.error("[bookAdded] failed to refresh books:", error);
+        }
         window.alert(`New book added: "${book.title}" by ${book.author.name}`);
       }
     },
