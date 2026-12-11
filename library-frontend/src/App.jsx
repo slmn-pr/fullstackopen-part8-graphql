@@ -89,7 +89,7 @@ const App = () => {
           <Authors show={page === "authors"} loggedIn={Boolean(user)} />
 
           <Books
-            show={page === "books"}
+            show={page === "books" || page === "recommend"}
             recommended={page === "recommend"}
             favoriteGenre={user?.favoriteGenre}
           />
