@@ -1,5 +1,10 @@
 const { test, expect, describe, beforeEach } = require('@playwright/test')
-const { loginWith, createBook, seedDatabase } = require('./helper')
+const {
+  TEST_PASSWORD,
+  loginWith,
+  createBook,
+  seedDatabase,
+} = require('./helper')
 
 describe('Library app', () => {
   beforeEach(async ({ page, request }) => {
@@ -58,7 +63,7 @@ describe('Library app', () => {
     })
 
     test('login succeeds with correct credentials', async ({ page }) => {
-      await loginWith(page, 'testuser', 'secret')
+      await loginWith(page, 'testuser', TEST_PASSWORD)
 
       await expect(page.getByRole('button', { name: 'add book' })).toBeVisible()
       await expect(
@@ -79,7 +84,7 @@ describe('Library app', () => {
 
   describe('When logged in', () => {
     beforeEach(async ({ page }) => {
-      await loginWith(page, 'testuser', 'secret')
+      await loginWith(page, 'testuser', TEST_PASSWORD)
       await expect(page.getByRole('button', { name: 'logout' })).toBeVisible()
     })
 

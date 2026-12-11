@@ -1,7 +1,7 @@
 const GRAPHQL_URL = 'http://localhost:4000'
 
 const TEST_USER = { username: 'testuser', favoriteGenre: 'refactoring' }
-const TEST_PASSWORD = 'secret'
+const TEST_PASSWORD = '12345678'
 
 const initialBooks = [
   {
@@ -116,4 +116,10 @@ const createBook = async (page, { title, author, published, genres }) => {
   await page.getByRole('button', { name: 'create book' }).click()
 }
 
-module.exports = { GRAPHQL_URL, loginWith, createBook, seedDatabase }
+module.exports = {
+  GRAPHQL_URL,
+  TEST_PASSWORD,
+  loginWith,
+  createBook,
+  seedDatabase,
+}
