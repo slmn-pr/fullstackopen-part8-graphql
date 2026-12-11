@@ -159,7 +159,7 @@ describe('Library app', () => {
         page.getByRole('heading', { name: 'recommendations' }),
       ).toBeVisible()
       await expect(page.getByText('books in your favorite genre')).toBeVisible()
-      await expect(page.getByText('refactoring', { exact: true })).toBeVisible()
+      await expect(page.getByText('refactoring', { exact: true }).first()).toBeVisible()
       await expect(page.getByText('Clean Code')).toBeVisible()
       await expect(page.getByText('Crime and punishment')).not.toBeVisible()
     })
