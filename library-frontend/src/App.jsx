@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { gql } from "@apollo/client";
-import { useApolloClient, useQuery } from "@apollo/client/react";
+import { useApolloClient, useQuery, useSubscription } from "@apollo/client/react";
 import Authors from "./components/Authors";
 import Books from "./components/Books";
 import Login from "./components/Login";
@@ -15,11 +15,31 @@ const ME_QUERY = gql`
   }
 `;
 
+const BOOK_ADDED_SUBSCRIPTION = gql`
+  subscription {
+    bookAdded {
+      title
+      author {
+        name
+      }
+    }
+  }
+`;
+
 const App = () => {
   const [page, setPage] = useState("authors");
   const client = useApolloClient();
   const { data, refetch } = useQuery(ME_QUERY);
   const user = data?.me;
+
+  useSubscription(BOOK_ADDED_SUBSCRIPTION, {
+    onData: ({ data }) => {
+      const book = data.data?.bookAdded;
+      if (book) {
+        window.alert(`New book added: "${book.title}" by ${book.author.name}`);
+      }
+    },
+  });
 
   return (
     <div>
