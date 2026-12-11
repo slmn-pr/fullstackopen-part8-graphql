@@ -29,7 +29,28 @@ const resolvers = {
 
       return await Book.find(filter).populate("author");
     },
-    allAuthors: async () => await Author.find({}),
+    allAuthors: async () => {
+      const authors = await Author.find({});
+
+      if (authors.length === 0) return [];
+
+      const authorIds = authors.map((author) => author._id);
+      const counts = await Book.aggregate([
+        { $match: { author: { $in: authorIds } } },
+        { $group: { _id: "$author", count: { $sum: 1 } } },
+      ]);
+
+      const countsByAuthor = new Map(
+        counts.map((item) => [item._id.toString(), item.count]),
+      );
+
+      return authors.map((author) => ({
+        id: author._id,
+        name: author.name,
+        born: author.born,
+        bookCount: countsByAuthor.get(author._id.toString()) ?? 0,
+      }));
+    },
     me: (root, args, context) => {
       return context.currentUser;
     },
@@ -205,6 +226,14 @@ const resolvers = {
   Subscription: {
     bookAdded: {
       subscribe: () => pubsub.asyncIterableIterator("BOOK_ADDED"),
+    },
+  },
+
+  Author: {
+    bookCount: async (author) => {
+      if (Number.isInteger(author.bookCount)) return author.bookCount;
+
+      return await Book.countDocuments({ author: author._id });
     },
   },
 };

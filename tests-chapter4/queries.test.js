@@ -129,6 +129,7 @@ describe('allAuthors', () => {
           name
           born
           id
+          bookCount
         }
       }`,
     })
@@ -154,6 +155,8 @@ describe('allAuthors', () => {
       (a) => a.name === 'Joshua Kerievsky',
     )
     assert.strictEqual(joshua.born, null)
+    assert.strictEqual(robert.bookCount, 2)
+    assert.strictEqual(joshua.bookCount, 1)
   })
 })
 
